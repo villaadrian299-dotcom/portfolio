@@ -51,6 +51,7 @@ function initExecutiveDemo(project) {
 
         calendar.replaceChildren(...appointments.map(([title, start, end]) =>
             demoRow(title, time(start) + "–" + time(end) + " PHT")));
+        status.dataset.tone = conflicts.length ? "warning" : "success";
         status.textContent = conflicts.length ? conflicts.join(". ") + "." : "No overlapping appointments.";
     }
 
@@ -205,6 +206,7 @@ function initFinanceDemo(project) {
             return;
         }
         const variance = available - statementBalance;
+        difference.dataset.tone = variance === 0 ? "success" : "error";
         difference.textContent = variance === 0 ? "Reconciled. The ledger matches the statement." :
             "Ledger minus statement: " + pesos(variance) + ". Review the difference.";
     });
@@ -286,11 +288,14 @@ function initWorkforceDemo(project) {
             const row = demoElement("tr", "");
             const interval = demoElement("th", intervals[index]);
             interval.scope = "row";
-            row.append(interval, ...[required, available, difference > 0 ? "+" + difference : difference, status]
-                .map(value => demoElement("td", value)));
+            const statusCell = demoElement("td", status);
+            statusCell.dataset.tone = difference < 0 ? "error" : "success";
+            row.append(interval, ...[required, available, difference > 0 ? "+" + difference : difference]
+                .map(value => demoElement("td", value)), statusCell);
             return row;
         });
         table.replaceChildren(...rows);
+        summary.dataset.tone = deficits ? "warning" : "success";
         summary.textContent = (intervals.length - deficits) + " of " + intervals.length + " intervals meet staffing requirements." +
             (scenario.value === "offline" ? " " + (5 - remainingOffline) + " offline blocks scheduled." : "");
     }
